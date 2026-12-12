@@ -1,8 +1,8 @@
-// الصق هنا إعدادات مشروع Firebase بتاعك
-// Firebase Console ← Project settings ← Your apps ← Web app ← firebaseConfig
-export const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT",
-  appId: "YOUR_APP_ID"
+const firebaseConfig = {
+  apiKey: "AIzaSyBFfVVHpdEaWMiOmJhXAyka1Ew5__gfT8k",
+  authDomain: "pos-coffee-58192.firebaseapp.com",
+  projectId: "pos-coffee-58192",
+  storageBucket: "pos-coffee-58192.firebasestorage.app",
+  messagingSenderId: "563852197019",
+  appId: "1:563852197019:web:5b3ec02213aee9640b5a3e"
 };
