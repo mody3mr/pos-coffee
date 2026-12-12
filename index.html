@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>برنامج الكافيه</title>
+<style>
+:root{--bg:#0b1220;--pn:#111a2c;--bd:#1f2b44;--tx:#e6ecf5;--mu:#8b9ab5;--ac:#19c3a6;--or:#f5a524;--rd:#ef4444}
+*{box-sizing:border-box;margin:0;font-family:Tahoma,"Segoe UI",sans-serif}
+body{background:var(--bg);color:var(--tx);height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+aside{width:215px;background:var(--pn);border-left:1px solid var(--bd);padding:16px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;overflow-y:auto}
+.logo{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.logo i{width:40px;height:40px;border-radius:10px;background:#7a4b2a;display:grid;place-items:center;font-style:normal;font-size:20px}
+.logo b{display:block}.logo small{color:var(--mu)}
+nav button{width:100%;text-align:right;background:none;border:0;color:var(--tx);padding:11px 14px;border-radius:10px;font-size:15px;cursor:pointer}
+nav button.on{background:var(--ac);color:#06201b;font-weight:700}
+.foot{margin-top:auto;color:var(--mu);font-size:12px;text-align:center}
+.foot .clk{font-size:24px;color:var(--tx);font-weight:700}
+.foot button{width:100%;margin-top:8px}
+main{flex:1;overflow:auto;padding:20px 26px}
+h1{font-size:24px;margin-bottom:16px}
+.top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.chip,.card{background:var(--pn);border:1px solid var(--bd);border-radius:12px;padding:10px 16px}
+.chip small{display:block;color:var(--mu);font-size:11px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px}
+.stats .card small{color:var(--mu)}.stats .card div{font-size:28px;font-weight:700;margin-top:6px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+button,input{font-size:14px;padding:8px 14px;border-radius:9px;border:1px solid var(--bd);background:var(--pn);color:var(--tx)}
+button{cursor:pointer}button.p{background:var(--ac);color:#06201b;border:0;font-weight:700}
+button.d{color:var(--rd)}button.f.on{background:var(--ac);color:#06201b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.t{background:var(--pn);border:1px solid var(--bd);border-radius:14px;padding:14px;cursor:pointer;min-height:130px;display:flex;flex-direction:column;gap:6px}
+.t.busy{border-color:var(--or);box-shadow:0 0 14px #f5a52433}
+.t .h{font-size:12px}.t b{font-size:17px}.t small{color:var(--mu);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.t .pr{margin-top:auto;color:var(--ac);font-size:22px;font-weight:700}
+.free{color:var(--ac)}.bz{color:var(--or)}
+table{width:100%;border-collapse:collapse;background:var(--pn);border-radius:12px;overflow:hidden}
+th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:400;font-size:13px}
+.ov{position:fixed;inset:0;background:#000a;display:grid;place-items:center;z-index:9}
+.md{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:20px;width:min(860px,95vw);max-height:90vh;overflow:auto;display:grid;grid-template-columns:1.3fr 1fr;gap:18px}
+.md h2{grid-column:1/-1}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;align-content:start}
+.items button{padding:12px 6px}.items small{display:block;color:var(--ac)}
+.ln{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--bd);gap:8px}
+.ln span button{padding:2px 9px}
+.tot{font-size:24px;color:var(--ac);font-weight:700;margin:10px 0}
+#login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:20}
+#login form{background:var(--pn);border:1px solid var(--bd);border-radius:16px;padding:28px;width:min(360px,92vw);display:flex;flex-direction:column;gap:12px;text-align:center}
+#login .big{font-size:42px}#login .err{color:var(--rd);min-height:20px;font-size:13px}
+@media(max-width:800px){.app{flex-direction:column}aside{width:100%;flex-direction:row;overflow-x:auto;padding:8px}nav{display:flex}.logo,.foot{display:none}nav button{white-space:nowrap}.md{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <form onsubmit="event.preventDefault();A.login()">
+    <div class="big">☕</div><h2>تسجيل الدخول</h2>
+    <input id="lu" placeholder="اسم المستخدم" autocomplete="username" dir="ltr">
+    <input id="lp" type="password" placeholder="كلمة السر" autocomplete="current-password" dir="ltr">
+    <div class="err" id="le"></div>
+    <button class="p" id="lb">دخول</button>
+  </form>
+</div>
+
+<div class="app" id="app" hidden>
+  <aside>
+    <div class="logo"><i>☕</i><div><b id="nm"></b><small id="who"></small></div></div>
+    <nav id="nav"></nav>
+    <div class="foot"><div class="clk" id="clk"></div><div id="dt"></div><button onclick="A.out()">تسجيل خروج 🔒</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="ov"></div>
+
+<script type="module">
+import {firebaseConfig as C} from "./firebase-config.js";
+import {initializeApp,deleteApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,createUserWithEmailAndPassword,updatePassword,EmailAuthProvider,reauthenticateWithCredential} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,getDoc,setDoc,addDoc,deleteDoc,updateDoc,collection,onSnapshot,query,orderBy,limit,writeBatch} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const app=initializeApp(C),auth=getAuth(app),db=getFirestore(app);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const m=n=>(+n||0).toFixed(2)+" ج.م";
+const tot=o=>o.items.reduce((a,i)=>a+i.p*i.q,0);
+const day=t=>new Date(t).toDateString();
+const tm=t=>new Date(t).toLocaleString("ar-EG",{dateStyle:"short",timeStyle:"short"});
+const num=v=>{v=parseFloat(v);return isNaN(v)?null:v};
+const ask=(q,d)=>{const v=prompt(q,d||"");return v===null?null:v.trim()};
+const mail=u=>u.toLowerCase().trim()+"@cafe.local";
+
+/* ===== الصلاحيات (نفس المنطق في firestore.rules) ===== */
+const ROLES={admin:"مدير النظام",manager:"مدير",cashier:"كاشير",waiter:"ويتر",store:"أمين مخزن",accountant:"محاسب"};
+const NAV={hall:"الصالة",inv:"الفواتير",menu:"المنيو",pur:"المشتريات",stock:"المخزن",daily:"اليوميات",staff:"الحضور",rep:"التقارير",users:"المستخدمين",log:"سجل العمليات",set:"الإعدادات",me:"حسابي"};
+const R={hall:["admin","manager","cashier","waiter"],inv:["admin","manager","cashier","accountant"],menu:["admin","manager"],pur:["admin","manager","store","accountant"],stock:["admin","manager","store","accountant"],daily:["admin","manager","cashier","accountant"],staff:["admin","manager"],rep:["admin","manager","accountant"],users:["admin"],log:["admin"],set:["admin"]};
+const W={menu:["admin","manager"],pur:["admin","manager","store"],stock:["admin","manager","store"],daily:["admin","manager","cashier"],staff:["admin","manager"]};
+let U=null;
+const canR=k=>!R[k]||R[k].includes(U.role);
+const canW=k=>W[k].includes(U.role);
+const isM=()=>["admin","manager"].includes(U.role);
+const canPay=()=>["admin","manager","cashier"].includes(U.role);
+
+/* ===== البيانات ===== */
+const DEFCFG={name:"الكافيه",tn:20,menu:[{n:"قهوة تركي",p:35,c:"مشروبات ساخنة"},{n:"كابتشينو",p:55,c:"مشروبات ساخنة"},{n:"لاتيه",p:60,c:"مشروبات ساخنة"},{n:"شاي",p:25,c:"مشروبات ساخنة"},{n:"آيس لاتيه",p:65,c:"مشروبات باردة"},{n:"موهيتو",p:55,c:"مشروبات باردة"},{n:"عصير مانجو",p:60,c:"عصائر"},{n:"وافل نوتيلا",p:90,c:"حلويات"}]};
+const fresh=()=>({cfg:DEFCFG,shift:{open:false},orders:{},inv:[],pur:[],stock:[],shifts:[],staff:[],users:[],log:[]});
+let D=fresh(),unsubs=[],V="hall",F="all",Q="",SB=true,cur=null;
+const rows=s=>s.docs.map(d=>({id:d.id,...d.data()}));
+const log=a=>addDoc(collection(db,"log"),{t:Date.now(),by:U.name,role:U.role,a}).catch(()=>{});
+function sub(ref,fn,tab){
+  if(tab&&!canR(tab))return;
+  unsubs.push(onSnapshot(ref,s=>{fn(s);render()},e=>console.warn("sub",e.code)));
+}
+function start(){
+  sub(doc(db,"config","main"),s=>{if(s.exists())D.cfg={...DEFCFG,...s.data()};else if(U.role=="admin")setDoc(doc(db,"config","main"),DEFCFG)});
+  sub(doc(db,"config","shift"),s=>D.shift=s.exists()?s.data():{open:false});
+  sub(collection(db,"orders"),s=>{D.orders={};s.docs.forEach(d=>D.orders[d.id]=d.data())},"hall");
+  sub(query(collection(db,"invoices"),orderBy("t","desc"),limit(500)),s=>D.inv=rows(s),"inv");
+  sub(query(collection(db,"purchases"),orderBy("t","desc"),limit(300)),s=>D.pur=rows(s),"pur");
+  sub(collection(db,"stock"),s=>D.stock=rows(s),"stock");
+  sub(query(collection(db,"shifts"),orderBy("to","desc"),limit(100)),s=>D.shifts=rows(s),"daily");
+  sub(collection(db,"staff"),s=>D.staff=rows(s),"staff");
+  sub(collection(db,"users"),s=>D.users=rows(s),"users");
+  sub(query(collection(db,"log"),orderBy("t","desc"),limit(200)),s=>D.log=rows(s),"log");
+}
+
+/* ===== الدخول والخروج ===== */
+let fails=0,lockUntil=0,idle;
+const A={};window.A=A;
+A.login=async()=>{
+  const e=$("#le");
+  if(Date.now()<lockUntil){e.textContent="محاولات كتير. استنى "+Math.ceil((lockUntil-Date.now())/1000)+" ثانية";return}
+  const u=$("#lu").value,p=$("#lp").value;if(!u||!p){e.textContent="اكتب اسم المستخدم وكلمة السر";return}
+  $("#lb").disabled=true;e.textContent="";
+  try{await signInWithEmailAndPassword(auth,mail(u),p);fails=0}
+  catch(x){fails++;e.textContent="اسم المستخدم أو كلمة السر غلط";if(fails>=5){lockUntil=Date.now()+60000;fails=0}}
+  $("#lb").disabled=false;$("#lp").value="";
+};
+A.out=async()=>{unsubs.forEach(f=>f());unsubs=[];cur=null;$("#ov").innerHTML="";D=fresh();U=null;await signOut(auth)};
+function bump(){clearTimeout(idle);if(U)idle=setTimeout(()=>{alert("تم تسجيل الخروج بسبب عدم النشاط");A.out()},30*60*1000)}
+["click","keydown","mousemove","touchstart"].forEach(ev=>document.addEventListener(ev,bump,{passive:true}));
+
+onAuthStateChanged(auth,async u=>{
+  if(!u){$("#app").hidden=true;$("#login").hidden=false;return}
+  try{
+    const s=await getDoc(doc(db,"users",u.uid));
+    if(!s.exists()||!s.data().active)throw 0;
+    U={uid:u.uid,...s.data()};
+  }catch(e){await signOut(auth);$("#le").textContent="الحساب غير مفعّل أو غير مصرّح له";return}
+  V=Object.keys(NAV).find(canR)||"me";
+  $("#login").hidden=true;$("#app").hidden=false;start();bump();render();
+});
+
+/* ===== الصالة ===== */
+function hall(){
+  const bz=Object.keys(D.orders),open=bz.reduce((a,k)=>a+tot(D.orders[k]),0),tn=D.cfg.tn;
+  const sales=D.inv.filter(i=>day(i.t)==day(Date.now())).reduce((a,i)=>a+i.total,0);
+  let list=[];for(let i=1;i<=tn;i++)list.push(i);
+  list=list.filter(n=>(F=="all"||(F=="busy")==!!D.orders[n])&&(!Q||("ترابيزة "+n).includes(Q)));
+  if(SB)list.sort((a,b)=>(!!D.orders[b])-(!!D.orders[a])||a-b);
+  return `<h1>الصالة والترابيزات</h1>
+  <div class="top">
+   ${canR("inv")?`<div class="chip"><small>مبيعات اليوم</small><b>${m(sales)}</b></div>`:""}
+   <div class="chip"><small>ترابيزات مشغولة</small><b>${bz.length} / ${m(open)}</b></div>
+   ${canR("staff")?`<div class="chip"><small>حاضرين الآن</small><b>${D.staff.filter(s=>s.in).length}</b></div>`:""}
+   <div class="chip"><small>المستخدم</small><b>${esc(U.name)}</b></div>
+   <div class="chip"><small>الوردية</small><b class="${D.shift.open?"free":"bz"}">${D.shift.open?"مفتوحة":"مقفولة"}</b></div></div>
+  <div class="stats">
+   <div class="card"><small>إجمالي الترابيزات</small><div>${tn}</div></div>
+   <div class="card"><small>مشغولة</small><div class="bz">${bz.length}</div></div>
+   <div class="card"><small>فاضية</small><div class="free">${Math.max(0,tn-bz.length)}</div></div>
+   <div class="card"><small>طلبات مفتوحة</small><div class="free">${m(open)}</div></div></div>
+  <div class="bar">
+   <button class="f ${F=="all"?"on":""}" onclick="A.s('F','all')">الكل</button>
+   <button class="f ${F=="busy"?"on":""}" onclick="A.s('F','busy')">مشغولة</button>
+   <button class="f ${F=="free"?"on":""}" onclick="A.s('F','free')">فاضية</button>
+   <button class="f ${SB?"on":""}" onclick="A.s('SB',${!SB})">المشغولة أولاً</button>
+   <input id="qs" placeholder="دوّر على ترابيزة..." value="${esc(Q)}" oninput="A.s('Q',this.value)">
+   <span style="flex:1"></span>
+   ${canW("daily")?(D.shift.open?`<button onclick="A.closeShift()">تقفيل الوردية</button>`:`<button class="p" onclick="A.openShift()">فتح وردية</button>`):""}</div>
+  <div class="grid">${list.map(n=>{const o=D.orders[n];
+   return `<div class="t ${o?"busy":""}" onclick="A.open(${n})">
+    <div class="h ${o?"bz":"free"}">${o?"مشغولة ⏱ "+Math.floor((Date.now()-o.t)/60000)+" د":"فاضية"}</div><b>ترابيزة ${n}</b>
+    <small>${o?esc(o.items.map(i=>i.n+(i.q>1?" (x"+i.q+")":"")).join("، ")):"جاهزة لاستقبال طلب"}</small>
+    <div class="pr" ${o?"":'style="font-size:14px"'}>${o?m(tot(o)):"+ فتح طلب"}</div></div>`}).join("")}</div>`;
+}
+A.s=(k,v)=>{({F:()=>F=v,Q:()=>Q=v,SB:()=>SB=v})[k]();render()};
+A.openShift=async()=>{const c=num(ask("رصيد افتتاح الدرج (ج.م):","0"));if(c===null||c<0)return;
+  await setDoc(doc(db,"config","shift"),{open:true,t:Date.now(),cash:c,by:U.name});log("فتح وردية — افتتاحي "+m(c))};
+A.closeShift=async()=>{
+  if(Object.keys(D.orders).length&&!confirm("في ترابيزات مفتوحة، تقفل الوردية برضه؟"))return;
+  const s=D.shift,sales=D.inv.filter(i=>i.t>=s.t).reduce((a,i)=>a+i.total,0),pu=D.pur.filter(p=>p.t>=s.t).reduce((a,p)=>a+p.a,0);
+  await addDoc(collection(db,"shifts"),{from:s.t,to:Date.now(),cash:s.cash,sales,pu,by:s.by,closedBy:U.name});
+  await setDoc(doc(db,"config","shift"),{open:false});log("تقفيل وردية — مبيعات "+m(sales));
+  alert("تم تقفيل الوردية\nالمبيعات: "+m(sales)+"\nالمشتريات: "+m(pu)+"\nالمفروض في الدرج: "+m(s.cash+sales-pu))};
+
+/* ===== الطلب ===== */
+const ord=()=>D.orders[cur]||{t:Date.now(),items:[]};
+A.open=n=>{if(!D.shift.open&&!D.orders[n]){alert("الوردية مقفولة. لازم الكاشير أو المدير يفتحها الأول.");return}cur=n;draw()};
+function draw(){
+  if(cur==null){$("#ov").innerHTML="";return}
+  const o=ord(),cats=[...new Set(D.cfg.menu.map(x=>x.c))];
+  $("#ov").innerHTML=`<div class="ov" onclick="if(event.target==this)A.close()"><div class="md">
+   <h2>ترابيزة ${cur}</h2>
+   <div>${cats.map(c=>`<h4 style="margin:8px 0;color:var(--mu)">${esc(c)}</h4><div class="items">${D.cfg.menu.map((x,i)=>x.c==c?`<button onclick="A.add(${i})">${esc(x.n)}<small>${m(x.p)}</small></button>`:"").join("")}</div>`).join("")}</div>
+   <div><h4>الطلب</h4>${o.items.length?o.items.map((i,k)=>`<div class="ln"><span>${esc(i.n)}</span><span>${isM()?`<button onclick="A.qty(${k},-1)">−</button> `:""}${i.q} <button onclick="A.qty(${k},1)">+</button></span><b>${m(i.p*i.q)}</b></div>`).join(""):"<p style='color:var(--mu)'>لسه مفيش أصناف</p>"}
+   <div class="tot">${m(tot(o))}</div>
+   <div class="bar">${canPay()?`<button class="p" onclick="A.pay()">دفع وإغلاق</button>`:""}<button onclick="A.close()">إغلاق</button>${isM()&&o.items.length?`<button class="d" onclick="A.cancel()">إلغاء الطلب</button>`:""}</div></div></div></div>`}
+const saveO=o=>setDoc(doc(db,"orders",""+cur),{t:o.t,items:o.items,by:o.by||U.name});
+A.add=i=>{const x=D.cfg.menu[i],o=structuredClone(ord()),f=o.items.find(a=>a.n==x.n);f?f.q++:o.items.push({n:x.n,p:x.p,q:1});D.orders[cur]=o;draw();saveO(o)};
+A.qty=(k,d)=>{if(d<0&&!isM())return;const o=structuredClone(ord());if(d<0)log("حذف صنف من ترابيزة "+cur+": "+o.items[k].n);o.items[k].q+=d;if(o.items[k].q<1)o.items.splice(k,1);
+  if(o.items.length){D.orders[cur]=o;saveO(o)}else{delete D.orders[cur];deleteDoc(doc(db,"orders",""+cur))}draw()};
+A.close=()=>{cur=null;draw();render()};
+A.cancel=async()=>{if(!confirm("تلغي الطلب كله؟"))return;log("إلغاء طلب ترابيزة "+cur+" — "+m(tot(ord())));await deleteDoc(doc(db,"orders",""+cur));A.close()};
+A.pay=async()=>{const o=ord();if(!o.items.length)return;let d=0;
+  if(isM()){d=num(ask("خصم (ج.م):","0"));if(d===null||d<0)return}
+  const total=Math.max(0,tot(o)-d),b=writeBatch(db);
+  b.set(doc(collection(db,"invoices")),{table:cur,items:o.items,total,disc:d,t:Date.now(),opened:o.t,by:U.name,uid:U.uid});
+  b.delete(doc(db,"orders",""+cur));
+  try{await b.commit();log("دفع ترابيزة "+cur+" — "+m(total)+(d?" (خصم "+m(d)+")":""));A.close()}catch(e){alert("مفيش صلاحية لإتمام العملية")}};
+
+/* ===== الشاشات ===== */
+const T=(h,r,e)=>`<table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${r||`<tr><td colspan="${h.length}">${e||"لا توجد بيانات"}</td></tr>`}</table>`;
+const inv=()=>`<h1>الفواتير</h1>`+T(["الوقت","ترابيزة","الأصناف","الإجمالي","الخصم","بواسطة",""],
+  D.inv.map(i=>`<tr><td>${tm(i.t)}</td><td>${i.table}</td><td>${esc(i.items.map(a=>a.n+" x"+a.q).join("، "))}</td><td>${m(i.total)}</td><td>${i.disc?m(i.disc):"-"}</td><td>${esc(i.by)}</td><td>${U.role=="admin"?`<button class="d" onclick="A.delInv('${i.id}')">حذف</button>`:""}</td></tr>`).join(""));
+A.delInv=async id=>{if(confirm("حذف الفاتورة نهائياً؟")){const i=D.inv.find(x=>x.id==id);await deleteDoc(doc(db,"invoices",id));log("حذف فاتورة بقيمة "+m(i.total))}};
+
+const menu=()=>`<h1>المنيو</h1><div class="bar"><button class="p" onclick="A.addM()">+ صنف جديد</button></div>`+T(["الصنف","التصنيف","السعر",""],
+  D.cfg.menu.map((x,i)=>`<tr><td>${esc(x.n)}</td><td>${esc(x.c)}</td><td>${m(x.p)}</td><td><button onclick="A.editM(${i})">تعديل السعر</button> <button class="d" onclick="A.delM(${i})">حذف</button></td></tr>`).join(""));
+const saveM=()=>setDoc(doc(db,"config","main"),{menu:D.cfg.menu},{merge:true});
+A.addM=()=>{const n=ask("اسم الصنف:");if(!n)return;const c=ask("التصنيف:","مشروبات ساخنة"),p=num(ask("السعر:"));if(p===null||p<0)return;D.cfg.menu.push({n,p,c:c||"أخرى"});saveM();log("إضافة صنف: "+n)};
+A.editM=i=>{const p=num(ask("السعر الجديد:",D.cfg.menu[i].p));if(p===null||p<0)return;log("تعديل سعر "+D.cfg.menu[i].n+": "+D.cfg.menu[i].p+" ← "+p);D.cfg.menu[i].p=p;saveM()};
+A.delM=i=>{if(!confirm("حذف الصنف؟"))return;log("حذف صنف: "+D.cfg.menu[i].n);D.cfg.menu.splice(i,1);saveM()};
+
+const pur=()=>`<h1>المشتريات</h1>${canW("pur")?`<div class="bar"><button class="p" onclick="A.addP()">+ عملية شراء</button></div>`:""}`+T(["الوقت","البيان","المبلغ","بواسطة"],D.pur.map(p=>`<tr><td>${tm(p.t)}</td><td>${esc(p.n)}</td><td>${m(p.a)}</td><td>${esc(p.by)}</td></tr>`).join(""));
+A.addP=async()=>{const n=ask("البيان (مثال: لبن، بن):");if(!n)return;const a=num(ask("المبلغ:"));if(a===null||a<=0)return;await addDoc(collection(db,"purchases"),{n,a,t:Date.now(),by:U.name});log("مشتريات: "+n+" — "+m(a))};
+
+const stock=()=>`<h1>المخزن</h1>${canW("stock")?`<div class="bar"><button class="p" onclick="A.addS()">+ خامة جديدة</button></div>`:""}`+T(["الخامة","الكمية",""],
+  D.stock.map(s=>`<tr><td>${esc(s.n)}</td><td>${s.q}</td><td>${canW("stock")?`<button onclick="A.adjS('${s.id}')">تعديل الكمية</button> <button class="d" onclick="A.delS('${s.id}')">حذف</button>`:""}</td></tr>`).join(""));
+A.addS=async()=>{const n=ask("اسم الخامة:");if(!n)return;const q=num(ask("الكمية:"));if(q===null)return;await addDoc(collection(db,"stock"),{n,q});log("إضافة خامة: "+n)};
+A.adjS=async id=>{const s=D.stock.find(x=>x.id==id),q=num(ask("الكمية الجديدة:",s.q));if(q===null)return;await updateDoc(doc(db,"stock",id),{q});log("تعديل كمية "+s.n+": "+s.q+" ← "+q)};
+A.delS=async id=>{if(confirm("حذف الخامة؟")){await deleteDoc(doc(db,"stock",id))}};
+
+const daily=()=>`<h1>اليوميات</h1>${canW("daily")?`<div class="bar">${D.shift.open?`<button onclick="A.closeShift()">تقفيل الوردية</button>`:`<button class="p" onclick="A.openShift()">فتح وردية</button>`}</div>`:""}`+T(["من","إلى","افتتاحي","المبيعات","المشتريات","اتقفلت بواسطة"],
+  D.shifts.map(s=>`<tr><td>${tm(s.from)}</td><td>${tm(s.to)}</td><td>${m(s.cash)}</td><td>${m(s.sales)}</td><td>${m(s.pu)}</td><td>${esc(s.closedBy)}</td></tr>`).join(""));
+
+const staff=()=>`<h1>الحضور</h1><div class="bar"><button class="p" onclick="A.addE()">+ موظف</button></div>`+T(["الموظف","الحالة",""],
+  D.staff.map(s=>`<tr><td>${esc(s.n)}</td><td class="${s.in?"free":""}">${s.in?"حاضر منذ "+tm(s.in):"غير موجود"}</td><td><button onclick="A.chk('${s.id}')">${s.in?"تسجيل انصراف":"تسجيل حضور"}</button> <button class="d" onclick="A.delE('${s.id}')">حذف</button></td></tr>`).join(""));
+A.addE=async()=>{const n=ask("اسم الموظف:");if(n)await addDoc(collection(db,"staff"),{n,in:null})};
+A.chk=async id=>{const s=D.staff.find(x=>x.id==id);await updateDoc(doc(db,"staff",id),{in:s.in?null:Date.now()})};
+A.delE=async id=>{if(confirm("حذف الموظف؟"))await deleteDoc(doc(db,"staff",id))};
+
+function rep(){
+  const days={},top={};D.inv.forEach(i=>{const d=day(i.t);days[d]=(days[d]||0)+i.total;i.items.forEach(a=>top[a.n]=(top[a.n]||0)+a.q)});
+  const tp=Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  return `<h1>التقارير</h1><div class="stats"><div class="card"><small>إجمالي المبيعات</small><div>${m(D.inv.reduce((a,i)=>a+i.total,0))}</div></div><div class="card"><small>عدد الفواتير</small><div>${D.inv.length}</div></div><div class="card"><small>إجمالي المشتريات</small><div>${m(D.pur.reduce((a,p)=>a+p.a,0))}</div></div></div>
+  <h3 style="margin:10px 0">المبيعات اليومية</h3>`+T(["اليوم","المبيعات"],Object.entries(days).map(([d,v])=>`<tr><td>${new Date(d).toLocaleDateString("ar-EG")}</td><td>${m(v)}</td></tr>`).join(""))+
+  `<h3 style="margin:16px 0 10px">الأكثر مبيعاً</h3>`+T(["الصنف","الكمية"],tp.map(([n,q])=>`<tr><td>${esc(n)}</td><td>${q}</td></tr>`).join(""));
+}
+
+const users=()=>`<h1>المستخدمين والصلاحيات</h1><div class="bar"><button class="p" onclick="A.addU()">+ مستخدم جديد</button></div>`+T(["الاسم","اسم الدخول","الصلاحية","الحالة",""],
+  D.users.map(u=>`<tr><td>${esc(u.name)}</td><td dir="ltr">${esc(u.username)}</td><td>${ROLES[u.role]||esc(u.role)}</td><td class="${u.active?"free":"bz"}">${u.active?"مفعّل":"معطّل"}</td><td>${u.id==U.uid?"(أنت)":`<button onclick="A.roleU('${u.id}')">تغيير الصلاحية</button> <button class="${u.active?"d":""}" onclick="A.togU('${u.id}')">${u.active?"تعطيل":"تفعيل"}</button>`}</td></tr>`).join(""));
+const rolePrompt=d=>{const ks=Object.keys(ROLES),v=num(ask("اكتب رقم الصلاحية:\n"+ks.map((k,i)=>(i+1)+" - "+ROLES[k]).join("\n"),d));return v&&ks[v-1]?ks[v-1]:null};
+A.addU=async()=>{
+  const n=ask("اسم الموظف:"),u=(ask("اسم الدخول (إنجليزي بدون مسافات):")||"").toLowerCase(),p=ask("كلمة السر (8 حروف على الأقل):");
+  if(!n||!/^[a-z0-9._-]{3,}$/.test(u)||!p||p.length<8){alert("بيانات غير صحيحة");return}
+  const r=rolePrompt("3");if(!r)return;
+  const sec=initializeApp(C,"sec"+Date.now());
+  try{const cr=await createUserWithEmailAndPassword(getAuth(sec),mail(u),p);
+    await setDoc(doc(db,"users",cr.user.uid),{name:n,username:u,role:r,active:true,created:Date.now()});log("إنشاء مستخدم: "+u+" ("+ROLES[r]+")")}
+  catch(e){alert(e.code=="auth/email-already-in-use"?"اسم الدخول مستخدم قبل كده":"حصل خطأ: "+e.code)}
+  finally{await signOut(getAuth(sec));deleteApp(sec)}};
+A.roleU=async id=>{const u=D.users.find(x=>x.id==id),r=rolePrompt();if(!r)return;await updateDoc(doc(db,"users",id),{role:r});log("تغيير صلاحية "+u.username+" إلى "+ROLES[r])};
+A.togU=async id=>{const u=D.users.find(x=>x.id==id);await updateDoc(doc(db,"users",id),{active:!u.active});log((u.active?"تعطيل ":"تفعيل ")+u.username)};
+
+const logv=()=>`<h1>سجل العمليات</h1>`+T(["الوقت","المستخدم","الصلاحية","العملية"],D.log.map(l=>`<tr><td>${tm(l.t)}</td><td>${esc(l.by)}</td><td>${ROLES[l.role]||""}</td><td>${esc(l.a)}</td></tr>`).join(""));
+
+const set=()=>`<h1>الإعدادات</h1><div class="bar">
+ <button onclick="A.cfg('name','اسم الكافيه:')">اسم الكافيه: ${esc(D.cfg.name)}</button>
+ <button onclick="A.cfg('tn','عدد الترابيزات:')">عدد الترابيزات: ${D.cfg.tn}</button></div>`;
+A.cfg=async(k,q)=>{let v=ask(q,D.cfg[k]);if(!v)return;if(k=="tn"){v=parseInt(v);if(!(v>0&&v<=200))return}await setDoc(doc(db,"config","main"),{[k]:v},{merge:true});log("تغيير إعداد "+k)};
+
+const me=()=>`<h1>حسابي</h1><div class="card" style="max-width:420px"><p>الاسم: <b>${esc(U.name)}</b></p><p style="margin:8px 0">اسم الدخول: <b dir="ltr">${esc(U.username)}</b></p><p>الصلاحية: <b>${ROLES[U.role]}</b></p>
+ <div class="bar" style="margin:16px 0 0"><button onclick="A.pw()">تغيير كلمة السر</button><button class="d" onclick="A.out()">تسجيل خروج</button></div></div>`;
+A.pw=async()=>{const o=ask("كلمة السر الحالية:"),n=ask("كلمة السر الجديدة (8 حروف على الأقل):");if(!o||!n||n.length<8){alert("بيانات غير صحيحة");return}
+  try{await reauthenticateWithCredential(auth.currentUser,EmailAuthProvider.credential(mail(U.username),o));await updatePassword(auth.currentUser,n);log("تغيير كلمة السر");alert("تم تغيير كلمة السر")}
+  catch(e){alert("كلمة السر الحالية غلط")}};
+
+/* ===== الإطار ===== */
+const VIEWS={hall,inv,menu,pur,stock,daily,staff,rep,users,log:logv,set,me};
+A.go=k=>{V=k;render()};
+function render(){
+  if(!U)return;
+  const a=document.activeElement,id=a&&a.id,p=a&&a.selectionStart;
+  $("#nm").textContent=D.cfg.name;$("#who").textContent=U.name+" · "+ROLES[U.role];
+  $("#nav").innerHTML=Object.entries(NAV).filter(([k])=>canR(k)).map(([k,v])=>`<button class="${k==V?"on":""}" onclick="A.go('${k}')">${v}</button>`).join("");
+  if(!canR(V))V="me";
+  $("#main").innerHTML=VIEWS[V]();
+  if(cur!=null)draw();
+  if(id){const e=$("#"+id);if(e){e.focus();try{e.setSelectionRange(p,p)}catch(x){}}}
+}
+setInterval(()=>{const d=new Date();$("#clk").textContent=d.toLocaleTimeString("en-GB");$("#dt").textContent=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"})},1000);
+</script>
+</body>
+</html>

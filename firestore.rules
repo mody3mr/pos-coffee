@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    function ok() {
+      return request.auth != null
+        && exists(/databases/$(db)/documents/users/$(request.auth.uid))
+        && me().active == true;
+    }
+    function r(list) { return ok() && me().role in list; }
+
+    // المستخدمين: كل واحد يقرأ حسابه بس، والأدمن يدير الكل
+    match /users/{u} {
+      allow read: if request.auth != null && (request.auth.uid == u || r(['admin']));
+      allow write: if r(['admin']);
+    }
+
+    // إعدادات + المنيو + حالة الوردية
+    match /config/{d} {
+      allow read: if ok();
+      allow write: if d == 'shift'
+        ? r(['admin', 'manager', 'cashier'])
+        : r(['admin', 'manager']);
+    }
+
+    // الطلبات المفتوحة
+    match /orders/{o} {
+      allow read, write: if r(['admin', 'manager', 'cashier', 'waiter']);
+    }
+
+    // الفواتير: الخصم للمدير والأدمن بس، والحذف للأدمن بس
+    match /invoices/{i} {
+      allow read: if r(['admin', 'manager', 'cashier', 'accountant']);
+      allow create: if r(['admin', 'manager', 'cashier'])
+        && (request.resource.data.disc == 0 || r(['admin', 'manager']));
+      allow update, delete: if r(['admin']);
+    }
+
+    match /purchases/{p} {
+      allow read: if r(['admin', 'manager', 'store', 'accountant']);
+      allow create: if r(['admin', 'manager', 'store']);
+      allow update, delete: if r(['admin']);
+    }
+
+    match /stock/{s} {
+      allow read: if r(['admin', 'manager', 'store', 'accountant']);
+      allow write: if r(['admin', 'manager', 'store']);
+    }
+
+    match /shifts/{s} {
+      allow read: if r(['admin', 'manager', 'cashier', 'accountant']);
+      allow create: if r(['admin', 'manager', 'cashier']);
+      allow update, delete: if r(['admin']);
+    }
+
+    match /staff/{s} {
+      allow read, write: if r(['admin', 'manager']);
+    }
+
+    // سجل العمليات: إضافة فقط، والأدمن بس يقرا
+    match /log/{l} {
+      allow read: if r(['admin']);
+      allow create: if ok();
+      allow update, delete: if false;
+    }
+  }
+}
