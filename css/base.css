@@ -1,0 +1,23 @@
+:root{--bg:#0b1220;--pn:#111a2c;--pn2:#16213a;--bd:#1f2b44;--tx:#e6ecf5;--mu:#8b9ab5;--ac:#19c3a6;--or:#f5a524;--rd:#ef4444}
+*{box-sizing:border-box;margin:0;font-family:Tahoma,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--tx);height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}
+aside{width:215px;background:var(--pn);border-left:1px solid var(--bd);padding:16px;display:flex;flex-direction:column;gap:6px;flex-shrink:0;overflow-y:auto}
+.logo{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.logo i{width:40px;height:40px;border-radius:10px;background:#7a4b2a;display:grid;place-items:center;font-style:normal;font-size:20px}
+.logo b{display:block}.logo small{color:var(--mu)}
+nav button{width:100%;text-align:right;background:none;border:0;color:var(--tx);padding:11px 14px;border-radius:10px;font-size:15px;cursor:pointer}
+nav button:hover{background:var(--pn2)}
+nav button.on{background:var(--ac);color:#06201b;font-weight:700}
+.foot{margin-top:auto;color:var(--mu);font-size:12px;text-align:center}
+.foot .clk{font-size:24px;color:var(--tx);font-weight:700}
+.foot button{width:100%;margin-top:8px}
+main{flex:1;overflow:auto;padding:20px 26px}
+h1{font-size:24px;margin-bottom:16px}
+.free{color:var(--ac)}.bz{color:var(--or)}.mu{color:var(--mu)}
+@media(max-width:800px){
+  .app{flex-direction:column}
+  aside{width:100%;flex-direction:row;overflow-x:auto;padding:8px}
+  nav{display:flex}.logo,.foot{display:none}nav button{white-space:nowrap}
+}
